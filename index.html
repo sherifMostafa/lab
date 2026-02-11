@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مختبرات الحياة الطبية | تحاليل طبية متقدمة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0056b3',
+                        'primary-dark': '#003d80',
+                        'primary-light': '#e8f0fe',
+                        accent: '#f97316',
+                        'accent-dark': '#ea580c',
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(0,86,179,0.92) 0%, rgba(0,61,128,0.95) 100%),
+                        url('https://images.unsplash.com/photo-1579154204601-01588f351e67?w=1920') center/cover;
+        }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,86,179,0.15); }
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -4px; right: 0; width: 0; height: 2px;
+            background: #f97316; transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .doctor-card { transition: all 0.3s ease; }
+        .doctor-card:hover { transform: scale(1.03); }
+        .feature-icon { transition: all 0.3s ease; }
+        .feature-icon:hover { transform: rotateY(180deg); }
+        .modal-overlay { transition: opacity 0.3s ease; }
+        .modal-content { transition: transform 0.3s ease, opacity 0.3s ease; }
+        .price-old { position: relative; }
+        .price-old::after {
+            content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 2px;
+            background: #ef4444; transform: rotate(-5deg);
+        }
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .float-anim { animation: float 3s ease-in-out infinite; }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .pulse-ring::before {
+            content: ''; position: absolute; inset: -8px; border-radius: 50%;
+            border: 3px solid #f97316; animation: pulse-ring 1.5s ease-out infinite;
+        }
+        .slider-track { transition: transform 0.5s ease; }
+        ::-webkit-scrollbar { height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #0056b3; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-white text-gray-800">
+
+    <!-- ========== HEADER ========== -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2">
+                    <div class="w-10 h-10 md:w-12 md:h-12 bg-primary rounded-xl flex items-center justify-center">
+                        <i class="fas fa-microscope text-white text-lg md:text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-primary font-extrabold text-lg md:text-xl leading-tight block">مختبرات الحياة</span>
+                        <span class="text-xs text-gray-400 -mt-1 block">Al-Hayat Medical Labs</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-primary font-semibold transition">الرئيسية</a>
+                    <a href="#offers" class="nav-link text-gray-700 hover:text-primary font-semibold transition">العروض</a>
+                    <a href="#doctors" class="nav-link text-gray-700 hover:text-primary font-semibold transition">الأطباء</a>
+                    <a href="#features" class="nav-link text-gray-700 hover:text-primary font-semibold transition">مميزاتنا</a>
+                    <a href="#contact" class="nav-link text-gray-700 hover:text-primary font-semibold transition">تواصل معنا</a>
+                </nav>
+
+                <!-- CTA + Mobile Toggle -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openModal()" class="hidden sm:inline-flex bg-accent hover:bg-accent-dark text-white font-bold px-5 py-2.5 rounded-xl transition-all hover:shadow-lg hover:shadow-accent/30">
+                        <i class="fas fa-calendar-check ml-2"></i> احجز الآن
+                    </button>
+                    <button onclick="toggleMobile()" class="md:hidden w-10 h-10 flex items-center justify-center text-primary">
+                        <i class="fas fa-bars text-xl" id="menuIcon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden hidden bg-white border-t">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#home" onclick="closeMobile()" class="block text-gray-700 hover:text-primary font-semibold py-2">الرئيسية</a>
+                <a href="#offers" onclick="closeMobile()" class="block text-gray-700 hover:text-primary font-semibold py-2">العروض</a>
+                <a href="#doctors" onclick="closeMobile()" class="block text-gray-700 hover:text-primary font-semibold py-2">الأطباء</a>
+                <a href="#features" onclick="closeMobile()" class="block text-gray-700 hover:text-primary font-semibold py-2">مميزاتنا</a>
+                <a href="#contact" onclick="closeMobile()" class="block text-gray-700 hover:text-primary font-semibold py-2">تواصل معنا</a>
+                <button onclick="openModal(); closeMobile();" class="w-full bg-accent hover:bg-accent-dark text-white font-bold px-5 py-3 rounded-xl transition">
+                    <i class="fas fa-calendar-check ml-2"></i> احجز الآن
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========== HERO SECTION ========== -->
+    <section id="home" class="hero-bg min-h-screen flex items-center pt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 w-full">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="text-white">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm rounded-full px-4 py-2 mb-6">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <span class="text-sm font-semibold">متاح الآن — احجز تحليلك من المنزل</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-tight mb-6">
+                        تحاليل طبية
+                        <span class="text-accent">متقدمة</span>
+                        <br>بأعلى معايير الجودة
+                    </h1>
+                    <p class="text-lg md:text-xl text-blue-100 mb-8 leading-relaxed max-w-lg">
+                        نقدم لك أكثر من 500 تحليل طبي بأحدث الأجهزة وأدق النتائج. احصل على نتائجك خلال ساعات من منزلك.
+                    </p>
+
+                    <!-- Search Bar -->
+                    <div class="relative max-w-lg mb-8">
+                        <input type="text" id="searchInput" placeholder="ابحث عن تحليل... (مثال: فيتامين د، سكر الدم)"
+                            class="w-full py-4 px-6 pr-14 rounded-2xl text-gray-800 bg-white shadow-xl focus:outline-none focus:ring-4 focus:ring-accent/30 text-base"
+                            oninput="handleSearch(this.value)">
+                        <i class="fas fa-search absolute top-1/2 -translate-y-1/2 right-5 text-gray-400 text-lg"></i>
+                        <!-- Search Results Dropdown -->
+                        <div id="searchResults" class="hidden absolute top-full mt-2 left-0 right-0 bg-white rounded-xl shadow-2xl overflow-hidden z-10">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <button onclick="openModal()" class="bg-accent hover:bg-accent-dark text-white font-bold px-8 py-3.5 rounded-xl transition-all hover:shadow-lg hover:shadow-accent/30 text-lg">
+                            <i class="fas fa-calendar-check ml-2"></i> احجز موعدك الآن
+                        </button>
+                        <a href="https://wa.me/966500000000" target="_blank"
+                            class="bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-bold px-8 py-3.5 rounded-xl transition-all border border-white/30 text-lg">
+                            <i class="fab fa-whatsapp ml-2"></i> تواصل واتساب
+                        </a>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-12 max-w-md">
+                        <div class="text-center">
+                            <div class="text-2xl md:text-3xl font-black text-accent">+500</div>
+                            <div class="text-sm text-blue-200">تحليل طبي</div>
+                        </div>
+                        <div class="text-center border-x border-white/20">
+                            <div class="text-2xl md:text-3xl font-black text-accent">+50K</div>
+                            <div class="text-sm text-blue-200">عميل سعيد</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl md:text-3xl font-black text-accent">15+</div>
+                            <div class="text-sm text-blue-200">سنة خبرة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Visual -->
+                <div class="hidden md:flex justify-center">
+                    <div class="relative">
+                        <div class="w-80 h-80 lg:w-96 lg:h-96 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center float-anim">
+                            <div class="w-64 h-64 lg:w-80 lg:h-80 bg-white/10 rounded-full flex items-center justify-center">
+                                <i class="fas fa-heartbeat text-white/80 text-8xl lg:text-9xl"></i>
+                            </div>
+                        </div>
+                        <div class="absolute top-4 -right-4 bg-white rounded-2xl shadow-xl p-4 float-anim" style="animation-delay: 0.5s;">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-check text-green-600"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-gray-800">نتائج دقيقة</div>
+                                    <div class="text-xs text-gray-500">معتمدة دولياً</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-8 -left-8 bg-white rounded-2xl shadow-xl p-4 float-anim" style="animation-delay: 1s;">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-accent/10 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-clock text-accent"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-gray-800">نتائج سريعة</div>
+                                    <div class="text-xs text-gray-500">خلال 6 ساعات</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== OFFERS SECTION ========== -->
+    <section id="offers" class="py-20 md:py-28 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="text-center mb-16">
+                <span class="inline-block bg-accent/10 text-accent font-bold px-4 py-1.5 rounded-full text-sm mb-4">عروض حصرية</span>
+                <h2 class="text-3xl md:text-4xl font-black text-gray-900 mb-4">باقات التحاليل <span class="text-primary">بأسعار مميزة</span></h2>
+                <p class="text-gray-500 text-lg max-w-2xl mx-auto">استفد من عروضنا المميزة على باقات التحاليل الشاملة بخصومات تصل إلى 50%</p>
+            </div>
+
+            <!-- Offer Cards -->
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1 -->
+                <div class="card-hover bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 relative">
+                    <div class="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">خصم 40%</div>
+                    <div class="h-48 bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center">
+                        <i class="fas fa-vials text-white/80 text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">الفحص الشامل</h3>
+                        <p class="text-gray-500 text-sm mb-4">يشمل 35 تحليل: دم كامل، سكر، كلى، كبد، دهون، غدة درقية</p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="price-old text-gray-400 text-lg font-bold">850 ر.س</span>
+                            <span class="text-2xl font-black text-accent">499 ر.س</span>
+                        </div>
+                        <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20باقة%20الفحص%20الشامل" target="_blank"
+                            class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-center transition-all hover:shadow-lg">
+                            <i class="fab fa-whatsapp ml-2"></i> احجز عبر واتساب
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="card-hover bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 relative">
+                    <div class="absolute top-4 left-4 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">الأكثر طلباً</div>
+                    <div class="h-48 bg-gradient-to-br from-orange-400 to-orange-600 flex items-center justify-center">
+                        <i class="fas fa-sun text-white/80 text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">باقة فيتامين د</h3>
+                        <p class="text-gray-500 text-sm mb-4">فحص فيتامين د + كالسيوم + فوسفور + هشاشة العظام</p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="price-old text-gray-400 text-lg font-bold">400 ر.س</span>
+                            <span class="text-2xl font-black text-accent">199 ر.س</span>
+                        </div>
+                        <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20باقة%20فيتامين%20د" target="_blank"
+                            class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-center transition-all hover:shadow-lg">
+                            <i class="fab fa-whatsapp ml-2"></i> احجز عبر واتساب
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="card-hover bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 relative">
+                    <div class="absolute top-4 left-4 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">خصم 50%</div>
+                    <div class="h-48 bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center">
+                        <i class="fas fa-heart text-white/80 text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">باقة صحة القلب</h3>
+                        <p class="text-gray-500 text-sm mb-4">دهون شاملة + إنزيمات القلب + ضغط الدم + تخطيط القلب</p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="price-old text-gray-400 text-lg font-bold">700 ر.س</span>
+                            <span class="text-2xl font-black text-accent">349 ر.س</span>
+                        </div>
+                        <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20باقة%20صحة%20القلب" target="_blank"
+                            class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-center transition-all hover:shadow-lg">
+                            <i class="fab fa-whatsapp ml-2"></i> احجز عبر واتساب
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="card-hover bg-white rounded-3xl overflow-hidden shadow-md border border-gray-100 relative">
+                    <div class="absolute top-4 left-4 bg-cyan-500 text-white text-xs font-bold px-3 py-1 rounded-full">جديد</div>
+                    <div class="h-48 bg-gradient-to-br from-cyan-500 to-teal-600 flex items-center justify-center">
+                        <i class="fas fa-baby text-white/80 text-6xl"></i>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-gray-900 mb-2">باقة صحة المرأة</h3>
+                        <p class="text-gray-500 text-sm mb-4">هرمونات نسائية + غدة درقية + فقر دم + فيتامينات</p>
+                        <div class="flex items-center gap-3 mb-4">
+                            <span class="price-old text-gray-400 text-lg font-bold">600 ر.س</span>
+                            <span class="text-2xl font-black text-accent">299 ر.س</span>
+                        </div>
+                        <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20باقة%20صحة%20المرأة" target="_blank"
+                            class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded-xl text-center transition-all hover:shadow-lg">
+                            <i class="fab fa-whatsapp ml-2"></i> احجز عبر واتساب
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== DOCTORS SECTION ========== -->
+    <section id="doctors" class="py-20 md:py-28 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block bg-primary/10 text-primary font-bold px-4 py-1.5 rounded-full text-sm mb-4">فريقنا الطبي</span>
+                <h2 class="text-3xl md:text-4xl font-black text-gray-900 mb-4">أطباؤنا <span class="text-primary">المتخصصون</span></h2>
+                <p class="text-gray-500 text-lg max-w-2xl mx-auto">نخبة من الأطباء والاستشاريين المعتمدين لضمان أعلى جودة في التشخيص</p>
+            </div>
+
+            <!-- Doctors Slider -->
+            <div class="relative">
+                <div class="overflow-hidden" id="doctorSlider">
+                    <div class="flex gap-6 slider-track" id="doctorTrack">
+                        <!-- Doctor 1 -->
+                        <div class="doctor-card min-w-[280px] sm:min-w-[300px] bg-gray-50 rounded-3xl p-6 text-center border border-gray-100">
+                            <div class="w-28 h-28 bg-gradient-to-br from-primary to-primary-dark rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-user-doctor text-white text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">د. أحمد الشمري</h3>
+                            <p class="text-primary font-semibold text-sm mb-2">استشاري تحاليل طبية</p>
+                            <p class="text-gray-400 text-sm">خبرة +20 سنة في التحاليل المخبرية</p>
+                            <div class="flex justify-center gap-1 mt-3">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 2 -->
+                        <div class="doctor-card min-w-[280px] sm:min-w-[300px] bg-gray-50 rounded-3xl p-6 text-center border border-gray-100">
+                            <div class="w-28 h-28 bg-gradient-to-br from-pink-500 to-rose-600 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-user-doctor text-white text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">د. سارة العتيبي</h3>
+                            <p class="text-primary font-semibold text-sm mb-2">أخصائية أمراض الدم</p>
+                            <p class="text-gray-400 text-sm">خبرة +15 سنة في أمراض الدم</p>
+                            <div class="flex justify-center gap-1 mt-3">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 3 -->
+                        <div class="doctor-card min-w-[280px] sm:min-w-[300px] bg-gray-50 rounded-3xl p-6 text-center border border-gray-100">
+                            <div class="w-28 h-28 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-user-doctor text-white text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">د. خالد المالكي</h3>
+                            <p class="text-primary font-semibold text-sm mb-2">استشاري كيمياء حيوية</p>
+                            <p class="text-gray-400 text-sm">خبرة +18 سنة في الكيمياء الحيوية</p>
+                            <div class="flex justify-center gap-1 mt-3">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star-half-alt text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 4 -->
+                        <div class="doctor-card min-w-[280px] sm:min-w-[300px] bg-gray-50 rounded-3xl p-6 text-center border border-gray-100">
+                            <div class="w-28 h-28 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-user-doctor text-white text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">د. نورة القحطاني</h3>
+                            <p class="text-primary font-semibold text-sm mb-2">أخصائية مناعة وحساسية</p>
+                            <p class="text-gray-400 text-sm">خبرة +12 سنة في المناعة</p>
+                            <div class="flex justify-center gap-1 mt-3">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+
+                        <!-- Doctor 5 -->
+                        <div class="doctor-card min-w-[280px] sm:min-w-[300px] bg-gray-50 rounded-3xl p-6 text-center border border-gray-100">
+                            <div class="w-28 h-28 bg-gradient-to-br from-violet-500 to-purple-600 rounded-full mx-auto mb-4 flex items-center justify-center shadow-lg">
+                                <i class="fas fa-user-doctor text-white text-4xl"></i>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-900">د. فهد الدوسري</h3>
+                            <p class="text-primary font-semibold text-sm mb-2">استشاري ميكروبيولوجي</p>
+                            <p class="text-gray-400 text-sm">خبرة +16 سنة في الأحياء الدقيقة</p>
+                            <div class="flex justify-center gap-1 mt-3">
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                                <i class="fas fa-star text-yellow-400 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slider Controls -->
+                <button onclick="slideDoctors('prev')" class="absolute top-1/2 -translate-y-1/2 -right-4 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all z-10">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+                <button onclick="slideDoctors('next')" class="absolute top-1/2 -translate-y-1/2 -left-4 w-12 h-12 bg-white shadow-lg rounded-full flex items-center justify-center text-primary hover:bg-primary hover:text-white transition-all z-10">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FEATURES SECTION ========== -->
+    <section id="features" class="py-20 md:py-28 bg-primary-light">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <span class="inline-block bg-primary/10 text-primary font-bold px-4 py-1.5 rounded-full text-sm mb-4">لماذا نحن؟</span>
+                <h2 class="text-3xl md:text-4xl font-black text-gray-900 mb-4">مميزات <span class="text-primary">مختبرات الحياة</span></h2>
+                <p class="text-gray-500 text-lg max-w-2xl mx-auto">نلتزم بتقديم أفضل خدمة مخبرية بأعلى معايير الجودة والدقة</p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="card-hover bg-white rounded-3xl p-8 text-center shadow-sm border border-gray-100">
+                    <div class="feature-icon w-20 h-20 bg-gradient-to-br from-primary to-primary-dark rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-house-medical text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">سحب عينات منزلي</h3>
+                    <p class="text-gray-500 leading-relaxed">فريق متخصص يصلك أينما كنت لسحب العينات بكل راحة وأمان في منزلك</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="card-hover bg-white rounded-3xl p-8 text-center shadow-sm border border-gray-100">
+                    <div class="feature-icon w-20 h-20 bg-gradient-to-br from-accent to-accent-dark rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-bolt text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">نتائج سريعة</h3>
+                    <p class="text-gray-500 leading-relaxed">احصل على نتائجك خلال 6 ساعات فقط عبر تطبيقنا أو البريد الإلكتروني</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="card-hover bg-white rounded-3xl p-8 text-center shadow-sm border border-gray-100">
+                    <div class="feature-icon w-20 h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg">
+                        <i class="fas fa-award text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900 mb-3">مختبر معتمد</h3>
+                    <p class="text-gray-500 leading-relaxed">حاصلون على اعتماد CAP الأمريكي وشهادة ISO 15189 لضمان أعلى جودة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== CTA SECTION ========== -->
+    <section class="py-16 bg-gradient-to-l from-primary to-primary-dark">
+        <div class="max-w-4xl mx-auto px-4 text-center text-white">
+            <h2 class="text-3xl md:text-4xl font-black mb-4">جاهز لحجز تحليلك؟</h2>
+            <p class="text-blue-100 text-lg mb-8">احجز الآن واحصل على خصم 10% إضافي على أول زيارة</p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <button onclick="openModal()" class="relative bg-accent hover:bg-accent-dark text-white font-bold px-10 py-4 rounded-xl transition-all hover:shadow-lg text-lg pulse-ring">
+                    <i class="fas fa-calendar-check ml-2"></i> احجز موعدك الآن
+                </button>
+                <a href="tel:+966500000000" class="bg-white/15 hover:bg-white/25 text-white font-bold px-10 py-4 rounded-xl transition-all border border-white/30 text-lg">
+                    <i class="fas fa-phone ml-2"></i> اتصل بنا
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer id="contact" class="bg-gray-900 text-gray-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                <!-- About -->
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                            <i class="fas fa-microscope text-white"></i>
+                        </div>
+                        <span class="text-white font-bold text-lg">مختبرات الحياة</span>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-4">مختبرات الحياة الطبية — شريكك الموثوق في التحاليل الطبية منذ أكثر من 15 عاماً.</p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary rounded-lg flex items-center justify-center transition">
+                            <i class="fab fa-twitter text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-primary rounded-lg flex items-center justify-center transition">
+                            <i class="fab fa-instagram text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-green-600 rounded-lg flex items-center justify-center transition">
+                            <i class="fab fa-whatsapp text-white"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-800 hover:bg-blue-600 rounded-lg flex items-center justify-center transition">
+                            <i class="fab fa-snapchat text-white"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> الرئيسية</a></li>
+                        <li><a href="#offers" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> العروض</a></li>
+                        <li><a href="#doctors" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> الأطباء</a></li>
+                        <li><a href="#features" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> مميزاتنا</a></li>
+                    </ul>
+                </div>
+
+                <!-- Services -->
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-4">خدماتنا</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> تحاليل الدم</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> تحاليل الهرمونات</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> تحاليل الحساسية</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-accent transition text-sm"><i class="fas fa-chevron-left ml-1 text-xs"></i> فحوصات ما قبل الزواج</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div>
+                    <h4 class="text-white font-bold text-lg mb-4">تواصل معنا</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-phone text-primary text-sm"></i>
+                            </div>
+                            <span class="text-sm" dir="ltr">+966 50 000 0000</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-envelope text-primary text-sm"></i>
+                            </div>
+                            <span class="text-sm">info@alhayatlab.com</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-location-dot text-primary text-sm"></i>
+                            </div>
+                            <span class="text-sm">الرياض — حي العليا — شارع الملك فهد</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-clock text-primary text-sm"></i>
+                            </div>
+                            <span class="text-sm">السبت - الخميس: 8 ص - 10 م</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 text-center">
+                <p class="text-gray-500 text-sm">© 2026 مختبرات الحياة الطبية. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== BOOKING MODAL ========== -->
+    <div id="bookingModal" class="fixed inset-0 z-[100] hidden">
+        <div class="modal-overlay absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative bg-white rounded-3xl shadow-2xl w-full max-w-lg p-8 transform scale-95 opacity-0 z-10">
+                <!-- Close Button -->
+                <button onclick="closeModal()" class="absolute top-4 left-4 w-10 h-10 bg-gray-100 hover:bg-red-100 rounded-full flex items-center justify-center text-gray-500 hover:text-red-500 transition">
+                    <i class="fas fa-times"></i>
+                </button>
+
+                <div class="text-center mb-6">
+                    <div class="w-16 h-16 bg-primary/10 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-calendar-check text-primary text-2xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-black text-gray-900">احجز موعدك الآن</h3>
+                    <p class="text-gray-500 text-sm mt-1">املأ البيانات وسنتواصل معك خلال دقائق</p>
+                </div>
+
+                <form onsubmit="submitBooking(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">الاسم الكامل</label>
+                        <input type="text" required placeholder="أدخل اسمك الكامل"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">رقم الجوال</label>
+                        <input type="tel" required placeholder="05xxxxxxxx" dir="ltr"
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition text-left">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">نوع التحليل</label>
+                        <select required class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition bg-white">
+                            <option value="">اختر نوع التحليل</option>
+                            <option>الفحص الشامل — 499 ر.س</option>
+                            <option>باقة فيتامين د — 199 ر.س</option>
+                            <option>باقة صحة القلب — 349 ر.س</option>
+                            <option>باقة صحة المرأة — 299 ر.س</option>
+                            <option>تحليل آخر</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">التاريخ المفضل</label>
+                        <input type="date" required
+                            class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition">
+                    </div>
+                    <button type="submit"
+                        class="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 rounded-xl transition-all hover:shadow-lg text-lg mt-2">
+                        <i class="fas fa-check-circle ml-2"></i> تأكيد الحجز
+                    </button>
+                    <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20موعد%20تحليل" target="_blank"
+                        class="block w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3.5 rounded-xl text-center transition-all hover:shadow-lg text-lg">
+                        <i class="fab fa-whatsapp ml-2"></i> أو احجز عبر واتساب
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SUCCESS MODAL ========== -->
+    <div id="successModal" class="fixed inset-0 z-[110] hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeSuccess()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm p-8 text-center z-10">
+                <div class="w-20 h-20 bg-green-100 rounded-full mx-auto mb-4 flex items-center justify-center">
+                    <i class="fas fa-check-circle text-green-500 text-4xl"></i>
+                </div>
+                <h3 class="text-2xl font-black text-gray-900 mb-2">تم الحجز بنجاح!</h3>
+                <p class="text-gray-500 mb-6">سيتواصل معك فريقنا خلال دقائق لتأكيد الموعد</p>
+                <button onclick="closeSuccess()" class="bg-primary hover:bg-primary-dark text-white font-bold px-8 py-3 rounded-xl transition">حسناً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== FLOATING WHATSAPP ========== -->
+    <a href="https://wa.me/966500000000" target="_blank"
+        class="fixed bottom-6 left-6 z-50 w-14 h-14 bg-green-500 hover:bg-green-600 rounded-full flex items-center justify-center shadow-lg hover:shadow-xl transition-all hover:scale-110">
+        <i class="fab fa-whatsapp text-white text-2xl"></i>
+    </a>
+
+    <!-- ========== JAVASCRIPT ========== -->
+    <script>
+        // ===== MOBILE MENU =====
+        function toggleMobile() {
+            const menu = document.getElementById('mobileMenu');
+            const icon = document.getElementById('menuIcon');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-times');
+        }
+        function closeMobile() {
+            document.getElementById('mobileMenu').classList.add('hidden');
+            const icon = document.getElementById('menuIcon');
+            icon.classList.add('fa-bars');
+            icon.classList.remove('fa-times');
+        }
+
+        // ===== HEADER SCROLL EFFECT =====
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) {
+                header.classList.add('shadow-md');
+            } else {
+                header.classList.remove('shadow-md');
+            }
+        });
+
+        // ===== SMOOTH SCROLL =====
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ===== BOOKING MODAL =====
+        function openModal() {
+            const modal = document.getElementById('bookingModal');
+            const content = modal.querySelector('.modal-content');
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => {
+                content.style.transform = 'scale(1)';
+                content.style.opacity = '1';
+            });
+        }
+        function closeModal() {
+            const modal = document.getElementById('bookingModal');
+            const content = modal.querySelector('.modal-content');
+            content.style.transform = 'scale(0.95)';
+            content.style.opacity = '0';
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.body.style.overflow = '';
+            }, 300);
+        }
+
+        // ===== FORM SUBMIT =====
+        function submitBooking(e) {
+            e.preventDefault();
+            closeModal();
+            setTimeout(() => {
+                document.getElementById('successModal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }, 350);
+        }
+        function closeSuccess() {
+            document.getElementById('successModal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // ===== DOCTORS SLIDER =====
+        let doctorPos = 0;
+        function slideDoctors(dir) {
+            const track = document.getElementById('doctorTrack');
+            const cardWidth = track.children[0].offsetWidth + 24; // gap
+            const maxScroll = track.scrollWidth - track.parentElement.offsetWidth;
+
+            if (dir === 'next') {
+                doctorPos = Math.min(doctorPos + cardWidth, maxScroll);
+            } else {
+                doctorPos = Math.max(doctorPos - cardWidth, 0);
+            }
+            // RTL: use positive translateX for scrolling left in RTL
+            track.style.transform = `translateX(${doctorPos}px)`;
+        }
+
+        // ===== SEARCH FUNCTIONALITY =====
+        const tests = [
+            { name: 'تحليل الدم الشامل (CBC)', price: '80 ر.س' },
+            { name: 'فيتامين د (Vitamin D)', price: '120 ر.س' },
+            { name: 'سكر الدم الصائم', price: '35 ر.س' },
+            { name: 'وظائف الكبد', price: '150 ر.س' },
+            { name: 'وظائف الكلى', price: '130 ر.س' },
+            { name: 'الغدة الدرقية (TSH)', price: '90 ر.س' },
+            { name: 'صورة الدهون الشاملة', price: '110 ر.س' },
+            { name: 'فيتامين B12', price: '100 ر.س' },
+            { name: 'الحديد وفيريتين', price: '95 ر.س' },
+            { name: 'تحليل البول الكامل', price: '40 ر.س' },
+            { name: 'هرمون الذكورة (Testosterone)', price: '140 ر.س' },
+            { name: 'فحص الحساسية الشامل', price: '350 ر.س' },
+            { name: 'السكر التراكمي (HbA1c)', price: '70 ر.س' },
+            { name: 'فحص ما قبل الزواج', price: '250 ر.س' },
+        ];
+
+        function handleSearch(query) {
+            const resultsDiv = document.getElementById('searchResults');
+            if (!query.trim()) {
+                resultsDiv.classList.add('hidden');
+                resultsDiv.innerHTML = '';
+                return;
+            }
+            const filtered = tests.filter(t => t.name.toLowerCase().includes(query.toLowerCase()));
+            if (filtered.length === 0) {
+                resultsDiv.innerHTML = '<div class="p-4 text-gray-500 text-sm text-center">لا توجد نتائج — تواصل معنا لمزيد من المعلومات</div>';
+            } else {
+                resultsDiv.innerHTML = filtered.map(t => `
+                    <a href="https://wa.me/966500000000?text=أرغب%20بحجز%20${encodeURIComponent(t.name)}" target="_blank"
+                        class="flex items-center justify-between px-5 py-3 hover:bg-primary-light transition border-b border-gray-50 last:border-0">
+                        <div class="flex items-center gap-3">
+                            <i class="fas fa-flask text-primary"></i>
+                            <span class="text-gray-800 font-semibold text-sm">${t.name}</span>
+                        </div>
+                        <span class="text-accent font-bold text-sm">${t.price}</span>
+                    </a>
+                `).join('');
+            }
+            resultsDiv.classList.remove('hidden');
+        }
+
+        // Close search on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#searchInput') && !e.target.closest('#searchResults')) {
+                document.getElementById('searchResults').classList.add('hidden');
+            }
+        });
+
+        // ===== SCROLL REVEAL ANIMATION =====
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.card-hover, .doctor-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
